@@ -8,8 +8,8 @@ os.environ["VLLM_WORKER_MULTIPROC_METHOD"] = "spawn"
 from vllm import LLM, SamplingParams
 from ifeval import Evaluator, instruction_registry, get_default_dataset
 
-MODEL_NAME = "Qwen/Qwen3-8B"
-ENABLE_THINKING = False
+MODEL_NAME = "Qwen/Qwen3.8-27B"
+ENABLE_THINKING = True
 OUTPUT_DIR = "results/ifeval_qwen3.8_27b"
 TENSOR_PARALLEL_SIZE = 2
 SEED = 42

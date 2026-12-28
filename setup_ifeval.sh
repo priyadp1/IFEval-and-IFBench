@@ -1,8 +1,8 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-WORKSPACE=/root/workspace
-VENV=/venv/myenv
+WORKSPACE="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
+VENV=/venv/ifeval_env
 DRIVER_DIR=/usr/lib/x86_64-linux-gnu
 CURAND_INCLUDE=/venv/main/lib/python3.12/site-packages/nvidia/curand/include
 NVCC=/usr/local/cuda/bin/nvcc
@@ -29,7 +29,10 @@ fi
 # 2. Install the correct IFEval implementation and baseline NLTK version.
 python -m pip freeze | grep -Ei '^(torch|torchvision|torchaudio|vllm|transformers|flashinfer[^=]*|triton|nvidia-[^=]*)==' > "$WORKSPACE/ifeval_gpu_constraints.txt" || true
 python -m pip uninstall -y ifeval
-python -m pip install -c "$WORKSPACE/ifeval_gpu_constraints.txt" 'git+https://github.com/oKatanaaa/ifeval.git' 'nltk==3.8.1'
+python -m pip install -c "$WORKSPACE/ifeval_gpu_constraints.txt" \
+    'git+https://github.com/oKatanaaa/ifeval.git' \
+    'nltk==3.8.1'
+python -m pip install -c "$WORKSPACE/ifeval_gpu_constraints.txt" peft
 
 # 3. Download and verify NLTK resources before IFEval import.
 export NLTK_DATA=/root/nltk_data
@@ -92,10 +95,10 @@ PYTEST
 python -m pip freeze > "$WORKSPACE/requirements_ifeval_working.txt"
 python -m pip inspect > "$WORKSPACE/ifeval_environment_info.json"
 cat > "$WORKSPACE/ifeval_env.sh" <<'ENV'
-source /venv/myenv/bin/activate
+source /venv/ifeval_env/bin/activate
 export LD_LIBRARY_PATH=/usr/lib/x86_64-linux-gnu${LD_LIBRARY_PATH:+:$LD_LIBRARY_PATH}
 export CPATH=/venv/main/lib/python3.12/site-packages/nvidia/curand/include${CPATH:+:$CPATH}
 export NLTK_DATA=/root/nltk_data
 export VLLM_WORKER_MULTIPROC_METHOD=spawn
 ENV
-printf '\nAll preflight checks passed.\nRun: source /root/workspace/ifeval_env.sh\n'
+printf '\nAll preflight checks passed.\nRun: source %s/ifeval_env.sh\n' "$WORKSPACE"

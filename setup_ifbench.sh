@@ -1,7 +1,7 @@
 #!/usr/bin/env bash
 set -euo pipefail
 
-WORKSPACE=/root/workspace
+WORKSPACE=/root/workspace/IFEval-and-IFBench
 VENV=/venv/myenv
 REPO=/root/IFBench
 DATA_PATH="$WORKSPACE/data/IFBench/train.jsonl"
@@ -82,7 +82,7 @@ cd "$WORKSPACE"
 python - <<'PY'
 from pathlib import Path
 from IFBench import load_examples, evaluate, summarize, DATA_PATH
-expected = Path('/root/workspace/data/IFBench/train.jsonl')
+expected = Path('/root/workspace/IFEval-and-IFBench/data/IFBench/train.jsonl')
 assert Path(DATA_PATH).resolve() == expected, f'Unexpected DATA_PATH: {DATA_PATH}'
 examples = load_examples(expected)
 assert examples, 'Empty dataset'
